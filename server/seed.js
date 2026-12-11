@@ -8,6 +8,12 @@ const Activity = require('./models/Activity');
 const { ROLES } = require('./utils/constants');
 
 const seedDatabase = async () => {
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_PRODUCTION_SEED !== 'true') {
+    throw new Error(
+      'Refusing to run destructive seed script in production without ALLOW_PRODUCTION_SEED=true.'
+    );
+  }
+
   await connectDB();
 
   console.log('Clearing existing DevFlow data...');

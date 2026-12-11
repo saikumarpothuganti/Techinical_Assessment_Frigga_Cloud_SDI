@@ -410,58 +410,47 @@ The application should undergo these security improvements and a further review 
 
 # Deployment Preparation (Vercel + Render + MongoDB Atlas)
 
-The following instructions describe a possible deployment setup. They do not indicate that the application has already been deployed.
+For complete step-by-step instructions and troubleshooting, see [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).
 
 ## 1. MongoDB Atlas
 
 1. Create a MongoDB Atlas cluster.
-2. Create a database user.
-3. Configure Network Access according to your deployment requirements.
-4. Copy the MongoDB connection string.
-5. Configure it as the `MONGODB_URI` environment variable in Render.
+2. Create a database user with read/write access.
+3. Configure Network Access (`0.0.0.0/0` for dynamic Render IPs, or Render static outbound IPs).
+4. Copy the MongoDB connection string and configure it as `MONGODB_URI` in Render.
 
 ## 2. Backend Deployment on Render
 
 1. Create a Web Service connected to your GitHub repository.
 2. Set the **Root Directory** to `server`.
-3. Configure the build command:
-
-```bash
-npm install
-```
-
-4. Configure the start command:
-
-```bash
-npm start
-```
-
+3. Configure the build command: `npm install`
+4. Configure the start command: `npm start`
 5. Configure the required environment variables:
 
 ```env
 NODE_ENV=production
 MONGODB_URI=<your-mongodb-connection-string>
-JWT_SECRET=<your-strong-random-secret>
+JWT_SECRET=<your-strong-random-secret-at-least-32-chars>
 JWT_EXPIRES_IN=7d
 CLIENT_URL=https://<your-vercel-app>.vercel.app
 ```
 
-Ensure production authentication and CSRF protections are addressed before exposing the application publicly.
+*(Production startup validates `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_URL` and fails safely if any are missing.)*
 
 ## 3. Frontend Deployment on Vercel
 
 1. Import the GitHub repository into Vercel.
 2. Set the **Root Directory** to `client`.
-3. Select **Vite** as the framework preset.
+3. Select **Vite** as the framework preset (`npm run build`, output directory `dist`).
 4. Configure the frontend environment variable:
 
 ```env
 VITE_API_URL=https://<your-render-service>.onrender.com/api
 ```
 
-5. Deploy the frontend after confirming that the backend URL and CORS configuration are correct.
+5. Deploy the frontend, then update `CLIENT_URL` in Render with your final Vercel URL (without a trailing slash).
 
-The `client/vercel.json` file contains SPA rewrite configuration for frontend routes.
+The [client/vercel.json](./client/vercel.json) file contains the SPA rewrite configuration for React Router routes.
 
 ---
 

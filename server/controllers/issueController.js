@@ -5,6 +5,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const { isProjectMember, canManageProject, canModifyIssue, extractId } = require('../utils/permissions');
 const { getAccessibleProjectIds } = require('../services/projectScopeService');
 const { logActivity } = require('../services/activityService');
+const { escapeRegex } = require('../utils/regex');
 
 const populateIssue = (query) =>
   query
@@ -34,7 +35,7 @@ const getIssues = asyncHandler(async (req, res, next) => {
   if (status && status !== 'ALL') filter.status = status;
 
   if (search && search.trim()) {
-    const regex = new RegExp(search.trim(), 'i');
+    const regex = new RegExp(escapeRegex(search.trim()), 'i');
     filter.$or = [{ title: regex }, { description: regex }];
   }
 

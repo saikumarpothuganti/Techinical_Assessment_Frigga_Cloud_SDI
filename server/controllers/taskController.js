@@ -12,6 +12,7 @@ const {
 } = require('../utils/permissions');
 const { getAccessibleProjectIds } = require('../services/projectScopeService');
 const { logActivity } = require('../services/activityService');
+const { escapeRegex } = require('../utils/regex');
 
 const populateTask = (query) =>
   query
@@ -42,7 +43,7 @@ const getTasks = asyncHandler(async (req, res, next) => {
   if (assignedTo && assignedTo !== 'ALL') filter.assignedTo = assignedTo;
 
   if (search && search.trim()) {
-    const regex = new RegExp(search.trim(), 'i');
+    const regex = new RegExp(escapeRegex(search.trim()), 'i');
     filter.$or = [{ title: regex }, { description: regex }];
   }
 

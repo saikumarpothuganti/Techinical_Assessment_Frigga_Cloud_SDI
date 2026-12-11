@@ -4,6 +4,7 @@ const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
 const { ROLES } = require('../utils/constants');
 const { logActivity } = require('../services/activityService');
+const { escapeRegex } = require('../utils/regex');
 
 const getUsers = asyncHandler(async (req, res) => {
   const { search, role } = req.query;
@@ -16,7 +17,7 @@ const getUsers = asyncHandler(async (req, res) => {
     filter.role = role;
   }
   if (search && search.trim()) {
-    const regex = new RegExp(search.trim(), 'i');
+    const regex = new RegExp(escapeRegex(search.trim()), 'i');
     filter.$or = [{ name: regex }, { email: regex }, { jobTitle: regex }];
   }
 

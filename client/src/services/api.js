@@ -1,6 +1,13 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '');
+
+if (import.meta.env.PROD && !configuredApiUrl) {
+  console.error('VITE_API_URL is not configured for production build.');
+}
+
+const API_BASE_URL =
+  configuredApiUrl || (import.meta.env.PROD ? '/api' : 'http://localhost:5000/api');
 
 const TOKEN_KEY = 'devflow_auth_token';
 

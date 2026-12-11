@@ -8,6 +8,7 @@ const { ROLES } = require('../utils/constants');
 const { isProjectMember, canManageProject, extractId } = require('../utils/permissions');
 const { getAccessibleProjectFilter } = require('../services/projectScopeService');
 const { logActivity } = require('../services/activityService');
+const { escapeRegex } = require('../utils/regex');
 
 const populateProjectQuery = (query) =>
   query
@@ -27,7 +28,7 @@ const getProjects = asyncHandler(async (req, res) => {
   }
 
   if (search && search.trim()) {
-    const regex = new RegExp(search.trim(), 'i');
+    const regex = new RegExp(escapeRegex(search.trim()), 'i');
     conditions.push({ $or: [{ name: regex }, { description: regex }] });
   }
 
